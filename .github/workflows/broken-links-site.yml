@@ -19,7 +19,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: gh-pages
-          path: site
+          # The site is served under /<repo-name>/ (baseurl), so place it in a folder with that name
+          # so that links like /<repo-name>/talks/ resolve against the published files.
+          path: site/${{ github.event.repository.name }}
       - name: Link Checker 🔗
         uses: lycheeverse/lychee-action@v2
         with:
