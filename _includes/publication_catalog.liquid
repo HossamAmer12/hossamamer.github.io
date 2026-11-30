@@ -3,13 +3,33 @@
     <summary>Post-training</summary>
     <div class="publication-dropdown-body">
       {% for entry in site.data.publications %}
-        {% if entry.topic == "Post-training" %}
+        {% if entry.topic == 'Post-training' %}
           <article class="publication-entry">
-            <div class="publication-meta"><time>{{ entry.year }}</time><span>{% if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif %}</span></div>
-            <h3>{% if entry.arxiv %}<a href="{{ entry.arxiv }}">{{ entry.title }}</a>{% elsif entry.doi %}<a href="{{ entry.doi }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+            <div class="publication-meta">
+              <time>{{ entry.year }}</time
+              ><span>
+                {%- if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif -%}
+              </span>
+            </div>
+            <h3>
+              {% if entry.arxiv -%}
+                <a href="{{ entry.arxiv }}">{{ entry.title }}</a>
+              {%- elsif entry.doi -%}
+                <a href="{{ entry.doi }}">{{ entry.title }}</a>
+              {%- else -%}
+                {{- entry.title -}}
+              {%- endif %}
+            </h3>
             <p class="publication-authors">{{ entry.authors | replace: 'Hossam Amer', '<span class="author-self">Hossam Amer</span>' }}</p>
-            <p class="publication-venue">{{ entry.venue }}{% if entry.award %} · <strong>{{ entry.award }}</strong>{% endif %}</p>
-            {% if entry.abstract %}<p class="publication-abstract">{{ entry.abstract }}</p>{% endif %}
+            <p class="publication-venue">
+              {{ entry.venue -}}
+              {%- if entry.award %}
+                · <strong>{{ entry.award }}</strong>
+              {%- endif %}
+            </p>
+            {% if entry.abstract %}
+              <p class="publication-abstract">{{ entry.abstract }}</p>
+            {% endif %}
           </article>
         {% endif %}
       {% endfor %}
@@ -20,13 +40,33 @@
     <summary>Federated learning</summary>
     <div class="publication-dropdown-body">
       {% for entry in site.data.publications %}
-        {% if entry.topic == "Federated learning" %}
+        {% if entry.topic == 'Federated learning' %}
           <article class="publication-entry">
-            <div class="publication-meta"><time>{{ entry.year }}</time><span>{% if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif %}</span></div>
-            <h3>{% if entry.arxiv %}<a href="{{ entry.arxiv }}">{{ entry.title }}</a>{% elsif entry.doi %}<a href="{{ entry.doi }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+            <div class="publication-meta">
+              <time>{{ entry.year }}</time
+              ><span>
+                {%- if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif -%}
+              </span>
+            </div>
+            <h3>
+              {% if entry.arxiv -%}
+                <a href="{{ entry.arxiv }}">{{ entry.title }}</a>
+              {%- elsif entry.doi -%}
+                <a href="{{ entry.doi }}">{{ entry.title }}</a>
+              {%- else -%}
+                {{- entry.title -}}
+              {%- endif %}
+            </h3>
             <p class="publication-authors">{{ entry.authors | replace: 'Hossam Amer', '<span class="author-self">Hossam Amer</span>' }}</p>
-            <p class="publication-venue">{{ entry.venue }}{% if entry.award %} · <strong>{{ entry.award }}</strong>{% endif %}</p>
-            {% if entry.abstract %}<p class="publication-abstract">{{ entry.abstract }}</p>{% endif %}
+            <p class="publication-venue">
+              {{ entry.venue -}}
+              {%- if entry.award %}
+                · <strong>{{ entry.award }}</strong>
+              {%- endif %}
+            </p>
+            {% if entry.abstract %}
+              <p class="publication-abstract">{{ entry.abstract }}</p>
+            {% endif %}
           </article>
         {% endif %}
       {% endfor %}
@@ -36,14 +76,34 @@
   <details class="publication-dropdown" open>
     <summary>Foundations for Multimodal AI</summary>
     <div class="publication-dropdown-body">
-      {% assign multimodal_entries = site.data.publications | where: "topic", "Video coding" | sort: "year" | reverse %}
+      {% assign multimodal_entries = site.data.publications | where: 'topic', 'Video coding' | sort: 'year' | reverse %}
       {% for entry in multimodal_entries %}
         <article class="publication-entry">
-          <div class="publication-meta"><time>{{ entry.year }}</time><span>{% if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif %}</span></div>
-          <h3>{% if entry.arxiv %}<a href="{{ entry.arxiv }}">{{ entry.title }}</a>{% elsif entry.doi %}<a href="{{ entry.doi }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+          <div class="publication-meta">
+            <time>{{ entry.year }}</time
+            ><span>
+              {%- if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif -%}
+            </span>
+          </div>
+          <h3>
+            {% if entry.arxiv -%}
+              <a href="{{ entry.arxiv }}">{{ entry.title }}</a>
+            {%- elsif entry.doi -%}
+              <a href="{{ entry.doi }}">{{ entry.title }}</a>
+            {%- else -%}
+              {{- entry.title -}}
+            {%- endif %}
+          </h3>
           <p class="publication-authors">{{ entry.authors | replace: 'Hossam Amer', '<span class="author-self">Hossam Amer</span>' }}</p>
-          <p class="publication-venue">{{ entry.venue }}{% if entry.award %} · <strong>{{ entry.award }}</strong>{% endif %}</p>
-          {% if entry.abstract %}<p class="publication-abstract">{{ entry.abstract }}</p>{% endif %}
+          <p class="publication-venue">
+            {{ entry.venue -}}
+            {%- if entry.award %}
+              · <strong>{{ entry.award }}</strong>
+            {%- endif %}
+          </p>
+          {% if entry.abstract %}
+            <p class="publication-abstract">{{ entry.abstract }}</p>
+          {% endif %}
         </article>
       {% endfor %}
     </div>
