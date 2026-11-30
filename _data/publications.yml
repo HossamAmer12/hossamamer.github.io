@@ -56,6 +56,17 @@
   arxiv: "https://arxiv.org/abs/2610.26932"
   abstract: "Converts limited subject-matter-expert judgments into dense, graded rewards for reinforcement learning in non-verifiable retrieval tasks, combining expert and retrieval-based signals with GRPO."
 
+- title: "Distributed Hybrid Parallelism for Large Language Models: Comparative Study and System Design Guide"
+  authors: "Hossam Amer, Rezaul Karim, Ali Pourranjbar, Weiwei Zhang, Walid Ahmed, Boxing Chen"
+  year: 2026
+  month: "February"
+  venue: "arXiv preprint"
+  venue_short: "arXiv"
+  type: "conference"
+  topic: "Post-training"
+  arxiv: "https://arxiv.org/abs/2602.09109"
+  abstract: "Reviews collective operations and distributed parallel strategies for training and serving LLMs, with mathematical formulations, hybrid parallelism designs, cost-model-based strategy search, and case studies to guide parallelism selection."
+
 - title: "Continuous Self-Improvement of Large Language Models by Test-Time Training with Verifier-Driven Sample Selection"
   authors: "Mohammad Mahdi Moradi, Hossam Amer, Sudhir P. Mudur, Weiwei Zhang, Yang Liu, Walid Ahmed"
   year: 2025
