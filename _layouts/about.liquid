@@ -1,0 +1,83 @@
+---
+layout: default
+---
+<div class="post">
+  <header class="post-header about-hero">
+    <div class="about-hero-inner">
+      {% if page.profile and page.profile.image %}
+        {% capture default_alt %}{{ site.first_name }} {{ site.last_name }}{% endcapture %}
+        <img
+          class="about-hero-photo"
+          src="{{ page.profile.image | prepend: 'assets/img/' | relative_url | bust_file_cache }}"
+          alt="{{ page.profile.image_alt | default: default_alt }}"
+          width="180"
+          height="180"
+          loading="eager"
+        >
+      {% endif %}
+      <div class="about-hero-text">
+        <h1 class="post-title">
+          {% if site.title == 'blank' %}
+            {{ site.first_name }} {{ site.middle_name }}
+            {{ site.last_name }}
+          {% else %}
+            {{ site.title }}
+          {% endif %}
+        </h1>
+        <p class="desc">{{ page.subtitle }}</p>
+        <div class="about-hero-social">{% include social.liquid %}</div>
+        {% if page.lineage %}
+          <ol class="about-lineage" aria-label="Institutions">
+            {% for org in page.lineage %}
+              <li title="{{ org.full | default: org.name }}">
+                <img src="{{ org.logo | prepend: 'assets/img/logos/' | relative_url }}" alt="" width="18" height="18">
+                <span>{{ org.name }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <article>
+    <div class="clearfix">{{ content }}</div>
+
+    <!-- News -->
+    {% if page.announcements and page.announcements.enabled %}
+      <h2>
+        <a href="{{ '/news/' | relative_url }}" style="color: inherit">News</a>
+      </h2>
+      {% include news.liquid limit=true %}
+    {% endif %}
+
+    <!-- Latest posts -->
+    {% if page.latest_posts and page.latest_posts.enabled %}
+      <h2>
+        <a href="{{ '/blog/' | relative_url }}" style="color: inherit">Latest posts</a>
+      </h2>
+      {% include latest_posts.liquid %}
+    {% endif %}
+
+    <!-- Selected papers -->
+    {% if page.selected_papers %}
+      <h2>
+        <a href="{{ '/publications/' | relative_url }}" style="color: inherit">Select publications</a>
+      </h2>
+      {% include selected_papers.liquid %}
+    {% endif %}
+
+    <!-- Social -->
+    {% if page.social %}
+      <div class="social">
+        <div class="contact-icons">{% include social.liquid %}</div>
+
+        <div class="contact-note">{{ site.contact_note }}</div>
+      </div>
+    {% endif %}
+
+    {% if site.newsletter and site.newsletter.enabled and site.footer_fixed %}
+      {% include newsletter.liquid center=true %}
+    {% endif %}
+  </article>
+</div>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Training Recipe Gallery</title>
+<link rel="icon" href="../img/favicon-ha.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one scannable grid of compact recipe cards; filters on top; details in a dialog */
+  --bg:#f3f4f6; --surface:#ffffff; --ink:#15181d; --muted:#5d6470; --line:#dfe2e7;
+  --gen:#2f5bd3; --gen-soft:#e7edfb; --dom:#b0531a; --dom-soft:#f8ebe1;
+  --display:'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --body:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121418; --surface:#1b1e24; --ink:#e9ebef; --muted:#9aa1ad; --line:#2c313a;
+    --gen:#8eaaff; --gen-soft:#1f2a45; --dom:#f0a36b; --dom-soft:#3a2618; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121418; --surface:#1b1e24; --ink:#e9ebef; --muted:#9aa1ad; --line:#2c313a;
+  --gen:#8eaaff; --gen-soft:#1f2a45; --dom:#f0a36b; --dom-soft:#3a2618; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+.wrap{max-width:1480px;margin:0 auto;padding:28px 24px 48px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}
+h1{font:700 34px/1.1 var(--display);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0;max-width:68ch}
+.legend{display:flex;gap:16px;font:13px var(--mono);color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--ink);font:500 14px var(--body);padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+input[type=search]{font:14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;min-width:300px}
+.status{font:13px var(--mono);color:var(--muted);margin-left:auto}
+.clear{font:500 13px var(--body);background:none;border:0;color:var(--gen);cursor:pointer;padding:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px 14px}
+.tg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tg b{font:500 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.chip{font:13px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+.chip small{font:11px var(--mono);color:var(--muted);margin-left:4px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"] small{color:var(--bg);opacity:.75}
+button:focus-visible,input:focus-visible,.card:focus-visible{outline:2px solid var(--gen);outline-offset:2px}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:4px 0 18px}
+.ft{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gen);border-radius:8px;padding:10px 12px;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:4px}
+.ft.out{border-left-color:var(--muted)}
+.ft[aria-pressed="true"]{background:var(--gen-soft);border-color:var(--gen)}
+.ft .fn{font:600 15px/1.2 var(--display)}
+.ft .fn b{font:500 12px var(--mono);color:var(--dom);margin-right:6px}
+.ft .tp{font:12px/1.35 var(--mono);color:var(--muted)}
+.ft .ct{font:12px var(--mono);color:var(--muted)}
+.rl{color:var(--dom);font-weight:600}
+.fh{display:flex;flex-direction:column;gap:6px;margin:26px 0 10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.fh .t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fh h2{font:700 20px var(--display);margin:0}
+.fh h2 b{font:500 13px var(--mono);color:var(--dom);margin-right:8px}
+.fh .tpl{font:13px var(--mono);color:var(--ink)}
+.fh .ings{display:flex;flex-wrap:wrap;gap:6px}
+.fh .ings span{font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.foot{margin-top:28px;font:13px var(--mono);color:var(--muted)}
+h2.sec{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 10px;display:flex;gap:10px;align-items:center}
+h2.sec::after{content:"";flex:1;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.card:hover{border-color:var(--c)}
+.card.general{--c:var(--gen);--soft:var(--gen-soft)} .card.domain{--c:var(--dom);--soft:var(--dom-soft)}
+.meta{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted)}
+.meta .k{color:var(--c)}
+.name{font:600 19px/1.15 var(--display)}
+.size{font-size:13px;color:var(--muted)}
+.pipe{display:flex;flex-wrap:wrap;gap:4px 0;align-items:center;font:12px/1.3 var(--mono)}
+.pipe span{background:var(--soft);color:var(--ink);border-radius:4px;padding:2px 6px}
+.pipe i{font-style:normal;color:var(--muted);padding:0 3px}
+.sig{font-size:13.5px;color:var(--ink);border-top:1px dashed var(--line);padding-top:7px;margin-top:auto}
+.sig{font-weight:500}
+.rs{font:12px var(--mono);color:var(--muted)}
+.rs strong{font:600 14px var(--display);color:var(--c);font-variant-numeric:tabular-nums}
+.hit{display:flex;flex-wrap:wrap;gap:4px}
+.hit span{font:11px var(--mono);border:1px solid var(--c);color:var(--c);border-radius:999px;padding:1px 7px}
+.empty{color:var(--muted);padding:24px 0}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:760px;width:calc(100% - 32px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,16,.45)}
+.dl{padding:22px 26px 24px;display:flex;flex-direction:column;gap:14px;border-top:5px solid var(--c)}
+.dl.general{--c:var(--gen);--soft:var(--gen-soft)} .dl.domain{--c:var(--dom);--soft:var(--dom-soft)}
+.dl h3{font:700 28px/1.1 var(--display);margin:0}
+.dl .x{position:absolute;right:14px;top:12px;border:0;background:none;font:22px var(--body);color:var(--muted);cursor:pointer}
+.ing{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ing div{border-top:1px solid var(--line);padding-top:8px}
+.ing h4{font:600 14.5px var(--body);margin:0 0 3px}
+.ing p{margin:0;font-size:14px;color:var(--muted)}
+.res{display:flex;gap:14px;align-items:baseline;background:var(--soft);border-radius:8px;padding:10px 14px}
+.res strong{font:700 24px var(--display);color:var(--c);font-variant-numeric:tabular-nums}
+.res span{font-size:13.5px}
+.res em{font:12px var(--mono);font-style:normal;color:var(--muted);text-transform:uppercase}
+.note{font-size:13.5px;color:var(--muted);margin:0}
+.src{font:12px var(--mono);color:var(--muted)}
+@media (max-width:600px){.ing{grid-template-columns:1fr}.status{margin-left:0}input[type=search]{min-width:0;flex:1}}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+.card .org{font-size:12px;color:var(--muted,#6b7280);margin:2px 0 8px}
+.mores{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+details.more[open]{flex-basis:100%}
+.dl .meta{padding-right:36px}
+details.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);list-style:none;display:inline-block;padding:4px 10px;border:1px solid var(--line,#e5e7eb);border-radius:999px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:" ▾"}
+details.more[open] summary::after{content:" ▴"}
+details.more .tags{margin-top:10px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 18px;margin:10px 0 0;font-size:13px}
+.gloss div{display:flex;gap:8px}.gloss dt{font-weight:700;min-width:72px}.gloss dd{margin:0;color:var(--muted)}
+.keys{margin:12px 0;padding-left:18px;font-size:14px;line-height:1.5}.keys li{margin-bottom:6px}
+.src a{color:inherit;text-decoration:underline}
+.fh.start h2 b{color:var(--gen,#2563eb)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <p class="lede">23 open post-training recipes (2024–2026), grouped by pipeline shape. Click any card for details.</p>
+  </div>
+  <div class="legend"><span style="--c:var(--gen)">General</span><span style="--c:var(--dom)">Domain</span></div>
+</header>
+<div class="bar">
+  <div class="row">
+    <div class="seg" role="group" aria-label="Recipe type">
+      <button type="button" data-kind="all" aria-pressed="true">All</button>
+      <button type="button" data-kind="general" aria-pressed="false">General</button>
+      <button type="button" data-kind="domain" aria-pressed="false">Domain</button>
+    </div>
+    <input type="search" id="q" placeholder="Search models, stages, ingredients" aria-label="Search recipes">
+    <button type="button" class="clear" id="clear" hidden>Clear filters</button>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="mores">
+  <details class="more"><summary>Filter by technique</summary><div class="tags" id="tags" aria-label="Filter by technique"></div></details>
+  <details class="more"><summary>Glossary</summary><dl class="gloss">
+    <div><dt>SFT</dt><dd>Supervised fine-tuning on example answers</dd></div>
+    <div><dt>CPT</dt><dd>Continued pretraining on domain text</dd></div>
+    <div><dt>DPO</dt><dd>Direct preference optimization from chosen/rejected pairs</dd></div>
+    <div><dt>RLHF</dt><dd>RL from human feedback via a reward model</dd></div>
+    <div><dt>RLVR</dt><dd>RL with verifiable rewards (answers that can be checked)</dd></div>
+    <div><dt>GRPO</dt><dd>RL that scores each answer against its group, no critic model</dd></div>
+    <div><dt>RM</dt><dd>Reward model that scores responses</dd></div>
+    <div><dt>KD / distill</dt><dd>Train a model to imitate a stronger teacher</dd></div>
+    <div><dt>MOPD</dt><dd>Multi-teacher on-policy distillation</dd></div>
+    <div><dt>CoT</dt><dd>Chain of thought, step-by-step reasoning</dd></div>
+  </dl></details>
+  </div>
+</div>
+<main id="main"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<script>
+const FAMILIES=[{"n": 1, "name": "Open three-stage", "tpl": "SFT → DPO → RLVR", "ing": ["On-policy DPO pairs", "RLVR without KL", "Strict decontamination"], "ids": ["tulu3", "olmo3"]}, {"n": 2, "name": "Distill → RL", "tpl": "Teacher-distilled SFT → one RL stage", "ing": ["Filtered teacher traces", "RL on checkable answers", "Rubric critic"], "ids": ["fin-r1", "kimi-k2"]}, {"n": 3, "name": "Reasoning-first", "tpl": "Cold start → reasoning RL → refreshed SFT → general RL + RLHF", "ing": ["Curated long-CoT start", "Think / no-think fusion", "Preference RMs last"], "ids": ["deepseek-r1", "qwen3", "llama-nemotron"]}, {"n": 4, "name": "Cascade RL", "tpl": "SFT → RL per domain → RLHF (any position) → distill repair", "ing": ["Fast verifiers first", "On-policy GRPO, no KL", "One reward type per stage"], "ids": ["acereason", "nemotron-cascade", "glm5", "nemotron-cascade-2", "rufus-air"]}, {"n": 5, "name": "Specialists → consolidate", "tpl": "Expert SFT + RL ×N → distill into one model → RL", "ing": ["Domain RL teachers", "MOPD: token-level reverse KL"], "ids": ["glm45", "mimo-v2"]}, {"n": 6, "name": "Domain CPT → align", "tpl": "CPT → SFT → DPO, GRPO or reasoning distill", "ing": ["Classifier-mined corpus", "General replay", "Merge back for chat"], "ids": ["saullm", "redsage", "primus", "deepseekmath", "qwen25-math", "seed-coder"]}, {"n": 7, "name": "Agentic midtrain → RL", "tpl": "Agentic midtrain → SFT → RL in environments → self-play", "ing": ["~800K Docker environments", "0/1 execution reward", "Anti-hacking guards"], "ids": ["kimi-dev", "qwen3-coder-next"]}, {"n": 0, "name": "Outlier: RL-first", "tpl": "RL → targeted SFT → RL", "ing": ["RL keeps general ability", "SFT only on failure buckets"], "ids": ["redone2"]}];const RECIPES=[{"id": "deepseekmath", "kind": "domain", "domain": "Math", "name": "DeepSeekMath", "date": "Feb 2024", "org": "DeepSeek", "size": "7B", "gist": "Math CPT, first GRPO", "pipe": ["Math CPT (500B tokens)", "SFT (776K)", "GRPO"], "ing": [["Classifier-mined corpus", "fastText seeded from OpenWebMath, four passes over Common Crawl: 35.5M pages (120B tokens), 10-gram decontaminated."], ["Code before math", "CPT starts from DeepSeek-Coder-Base-v1.5; code-first initialization helps math."], ["GRPO introduced", "No critic: the group's mean reward is the baseline. 64 samples per question, LR 1e-6, KL 0.04."], ["RL sharpens, not discovers", "RL improves Maj@K but not Pass@K: the original form of the sharpen-vs-discover debate."]], "res": ["MATH, GRPO over SFT", "46.8 → 51.7", "no tools, no voting (GSM8K 82.9 → 88.2)"], "src": "arXiv 2402.03300", "tags": ["Domain CPT / midtrain", "Model-filtered data", "Decontamination", "GRPO family"], "fam": 6}, {"id": "saullm", "kind": "domain", "domain": "Legal", "name": "SaulLM", "date": "Jul 2024", "org": "Equall", "size": "54B · 141B MoE (Mixtral)", "gist": "Legal CPT carries gains", "pipe": ["Legal CPT (~520B tokens)", "Instruction FT", "DPO"], "ing": [["Legal CPT with replay", "FreeLaw, EDGAR, MultiLegal Pile, legislation; ~2% general replay and ~5% math to limit forgetting."], ["Mixed instruction tuning", "~1M general instructions plus synthetic multi-turn legal dialogues written by Mistral models; 1 epoch, LR 1e-5."], ["CPT is the lever", "Continued pretraining accounts for most of the legal-domain gain."], ["Known cost", "Slightly weaker than Mixtral Instruct and Llama 3 at generic instruction following."]], "res": ["Balanced accuracy", "~7%", "gain from legal CPT (§5.2)"], "src": "arXiv 2407.19584", "tags": ["Domain CPT / midtrain", "Synthetic data", "General replay", "DPO"], "fam": 6}, {"id": "qwen25-math", "kind": "domain", "domain": "Math", "name": "Qwen2.5-Math", "date": "Sep 2024", "org": "Alibaba Qwen", "size": "1.5B · 7B · 72B", "gist": "One RM drives every stage", "pipe": ["Synthetic math CPT (1T+)", "RM-guided SFT", "GRPO (RM + verifier)"], "ing": [["Iterative RM-guided SFT", "2.5M CoT samples from reward-model rejection sampling, re-run as the RM improves; plus ~395K tool-integrated problems."], ["Dedicated math RM", "Qwen2.5-Math-RM trained on 618K problems with 6 sampled responses each."], ["Verifier stays in charge", "Reward σ(0.5·r_m) + (r_v − 1): any correct answer outranks any wrong one; the RM only orders within a group."], ["Same RM at inference", "The RM also picks best-of-N (RM@8)."]], "res": ["7B, MATH CoT", "83.6 / 88.5", "greedy / RM@8"], "src": "arXiv 2409.12122", "tags": ["Domain CPT / midtrain", "Rejection sampling", "Model-filtered data", "Synthetic data", "Preference RM", "Verifiable rewards", "GRPO family"], "fam": 6}, {"id": "tulu3", "kind": "general", "domain": "", "name": "Tülu 3 / OLMo 2", "date": "Nov 2024", "org": "Ai2", "size": "8B · 70B (Llama 3.1) · OLMo 2: 7B–32B", "gist": "On-policy, length-normalized DPO, then RLVR", "pipe": ["SFT", "DPO", "RLVR"], "ing": [["Persona-based synthetic data", "Prompts generated from personas; train/eval overlap removed with n-gram matching before any stage."], ["On-policy DPO pairs", "At least one response per pair comes from the SFT checkpoint itself, judged by GPT-4o. Beats pairs built only from other models' outputs."], ["Length-normalized DPO", "Outperformed standard DPO. At 70B+, cache the reference log-probs instead of recomputing them."], ["RLVR + held-out suite", "RLVR lifts GSM8K, MATH and IFEval. An unseen eval suite is run only at the end of development."]], "res": ["Reported compute", "64×H100", "70B model, 19 hours (8B: 8×H100, 10 hours)"], "src": "arXiv 2411.15124", "tags": ["Synthetic data", "Decontamination", "Model merging", "DPO", "Verifiable rewards"], "fam": 1}, {"id": "deepseek-r1", "kind": "general", "domain": "", "name": "DeepSeek-R1", "date": "Jan 2025", "org": "DeepSeek", "size": "671B MoE · 37B active", "gist": "Zero-RL, then 4 stages", "pipe": ["Cold-start long-CoT SFT", "Reasoning RL", "Rejection-sampled SFT", "All-scenario RL", "Distill to 1.5B–70B"], "ing": [["R1-Zero: RL straight from base", "GRPO with accuracy + format rewards and no SFT. Reflection and self-verification emerge, but readability is poor and languages mix."], ["Small cold-start set", "R1-Zero samples filtered and refined with V3 and humans fix readability before RL. A language-consistency reward is added in RL."], ["~800K rejection-sampled SFT", "~600K reasoning (keep correct; V3 as generative judge where rules can't check) plus ~200K non-reasoning data reused from V3."], ["Final all-scenario RL", "Rule-based rewards for reasoning, trained preference RMs for helpfulness and harmlessness."]], "res": ["Result", "≈ o1", "First open model to match o1 on reasoning"], "src": "arXiv 2501.12948 · Nature 645 (2025)", "tags": ["Teacher-distilled SFT", "Rejection sampling", "Preference RM", "Verifiable rewards", "Judge / rubric reward", "GRPO family", "Staged domain RL", "RL first / RL-zero", "Distill to small"], "fam": 3}, {"id": "primus", "kind": "domain", "domain": "Cyber", "name": "Primus", "date": "Feb 2025", "org": "Trend Micro", "size": "8B (Llama 3.1)", "gist": "Cyber CPT, merge, distill", "pipe": ["Cyber CPT", "IFT + merge", "Reasoning distillation"], "ing": [["Classifier-mined web data", "TinyBERT classifier over FineWeb: 2.57B tokens after dedup. Gives +11.5% of the +15.9% CPT gain."], ["Tiny IFT, then merge", "~835 judge-filtered samples, merged back with the general instruct model to recover chat ability."], ["Domain reasoning distillation", "o1-preview and R1 traces on CTI-Bench tasks, rejection-sampled to keep only correct answers."], ["Domain traces beat generic", "Cyber-trace distills (0.758–0.786) beat DeepSeek-R1-Distill-Llama-8B (0.740) on CISSP."]], "res": ["CISSP", "0.707 → 0.819", "+15.8% after reasoning distillation"], "src": "arXiv 2502.11191 (v2)", "tags": ["Domain CPT / midtrain", "Teacher-distilled SFT", "Rejection sampling", "Model-filtered data", "General replay", "Model merging"], "fam": 6}, {"id": "fin-r1", "kind": "domain", "domain": "Finance", "name": "Fin-R1", "date": "Mar 2025", "org": "", "size": "7B (Qwen2.5-7B-Instruct)", "gist": "Distill, filter, SFT, GRPO", "pipe": ["R1 distillation", "Two-step filter", "SFT", "GRPO"], "ing": [["Distill from DeepSeek-R1", "R1-671B writes reasoning and answers at temperature 0.6 over financial code, knowledge and exam questions."], ["Filter answers and reasoning", "Exact match or LLM judge for answers; reasoning scored on seven dimensions. 60,091 entries kept."], ["GRPO on objective questions only", "Numerical-answer questions; reward = format tags + judge-checked semantic accuracy."], ["Two different judges", "Qwen2.5-72B filters SFT data; Qwen2.5-Max scores answers during RL."]], "res": ["Finance benchmarks avg", "75.2 vs 71.9", "GRPO vs SFT-only (+3.3)"], "src": "arXiv 2503.16252", "tags": ["Teacher-distilled SFT", "Rejection sampling", "Model-filtered data", "Verifiable rewards", "Judge / rubric reward", "GRPO family"], "fam": 2}, {"id": "llama-nemotron", "kind": "general", "domain": "", "name": "Llama-Nemotron", "date": "May 2025", "org": "NVIDIA", "size": "8B · 49B · 253B", "gist": "NAS + KD, reasoning toggle", "pipe": ["NAS + KD", "SFT", "GRPO (253B only)", "RLHF"], "ing": [["Architecture search for inference", "Neural architecture search yields 5× throughput over Llama-70B Instruct; knowledge distillation recovers the quality loss."], ["Reasoning on/off toggle", "Every response is tagged reasoning on or off by system prompt; format rewards check think vs. no-think."], ["Rejection-sampled general SFT", "High-quality open-ended responses via rejection sampling; released as the Llama-Nemotron dataset."], ["RLHF for helpfulness", "Maximizes Llama-Nemotron-70B-Reward, trained on HelpSteer2 (helpfulness, correctness, …)."]], "res": ["Result", "5×", "throughput vs. Llama-70B Instruct"], "src": "arXiv 2505.00949", "tags": ["Teacher-distilled SFT", "Rejection sampling", "Preference RM", "Verifiable rewards", "GRPO family", "Think / no-think"], "fam": 3}, {"id": "qwen3", "kind": "general", "domain": "", "name": "Qwen3", "date": "May 2025", "org": "Alibaba Qwen", "size": "0.6B–235B · MoE 22B active", "gist": "Think-mode fusion + distill", "pipe": ["Long-CoT cold start", "Reasoning RL", "Thinking-mode fusion", "General RL", "Strong-to-weak distill (≤30B)"], "ing": [["Filtered cold start", "Drop hard-to-verify queries and ones solvable without CoT; QwQ-32B writes N candidates; remove wrong, repetitive, guessing, mixed-language."], ["Short, hard reasoning RL", "Learnable, challenging, diverse pairs unused in cold start: AIME'24 70.1 → 85.1 in 170 RL steps."], ["Thinking-mode fusion", "Continual SFT with /think and /no_think flags. The thinking budget emerges; it is not trained."], ["General RL, 20+ tasks", "Rule-based, reference-based judge (Qwen2.5-72B) and a preference RM without reference."]], "res": ["Qwen3-8B, AIME'24", "74.4 vs 67.6", "on-policy distill (1,800 GPU-h) vs RL (17,920 GPU-h)"], "src": "arXiv 2505.09388", "tags": ["Teacher-distilled SFT", "Rejection sampling", "Model-filtered data", "Preference RM", "Verifiable rewards", "Judge / rubric reward", "GRPO family", "Hard-prompt filter", "Staged domain RL", "On-policy distillation", "Distill to small", "Think / no-think"], "fam": 3}, {"id": "acereason", "kind": "general", "domain": "", "name": "AceReason-Nemotron", "date": "May 2025", "org": "NVIDIA", "size": "7B · 14B (R1-Distill-Qwen)", "gist": "Math RL first, then code", "pipe": ["Distilled SFT model", "Math RL 8K→24K", "Code RL 24K→32K", "Math RL 32K"], "ing": [["Start from a distilled model", "RL begins from DeepSeek-R1-Distill-Qwen-7B / 14B, not from a base or plain instruct model."], ["Hard prompts only", "~49K math (9-gram decontaminated) and 8.5K code problems with strong edge-case tests; drop problems where all 8 samples fail."], ["Minimal GRPO", "Strict on-policy, token-level loss, KL and entropy coefficients 0, binary rewards (sympy for math, all tests pass for code)."], ["Math before code", "Verification: 3.9 s vs 552 s per 1,024 samples. Math-only RL also lifts code (LiveCodeBench v5 +6.8 at 7B)."]], "res": ["AIME 2025", "+14.6 / +17.2", "7B / 14B, on top of distillation"], "src": "arXiv 2505.16400", "tags": ["Teacher-distilled SFT", "Decontamination", "Verifiable rewards", "GRPO family", "No KL", "Strict on-policy", "Hard-prompt filter", "Length curriculum", "Staged domain RL"], "fam": 4}, {"id": "seed-coder", "kind": "domain", "domain": "Code", "name": "Seed-Coder", "date": "Jun 2025", "org": "ByteDance Seed", "size": "8B", "gist": "Model-filtered data", "pipe": ["Model-filtered pretraining (6T)", "Instruct SFT", "On-policy DPO", "LongCoT warm-up", "GRPO"], "ing": [["LLMs filter the data", "An LLM quality scorer, trained on files rated by DeepSeek-V2-Chat, filters code instead of hand-written rules."], ["Filtered SFT", "~3M pairs; tree-sitter drops syntax errors, difficulty < 3/10 dropped, sandbox refinement recovers hard examples."], ["On-policy, executed DPO pairs", "Hundreds of sampled responses per prompt, each checked in a sandbox: ~20K pairs."], ["RL from a LongCoT-warmed base", "The instruct model collapsed to SFT patterns in RL, so RL starts from base + LongCoT SFT; GRPO, no KL, clip 0.28."]], "res": ["Takeaway", "Model-centric data", "LLMs, not rules, score and filter training data"], "src": "arXiv 2506.03524", "tags": ["Domain CPT / midtrain", "Teacher-distilled SFT", "Rejection sampling", "Model-filtered data", "DPO", "Verifiable rewards", "GRPO family", "No KL", "Clip-higher", "Hard-prompt filter"], "fam": 6}, {"id": "kimi-k2", "kind": "general", "domain": "", "name": "Kimi K2", "date": "Jul 2025", "org": "Moonshot AI", "size": "1.04T MoE · 32B active", "gist": "Agentic data + self-critique", "pipe": ["Agentic SFT", "RLVR + self-critique reward"], "ing": [["Agentic data synthesis at scale", "Tools constructed through MCP; large-scale synthetic tool-use trajectories for SFT."], ["Self-critique rubric reward", "The model ranks its own open-ended outputs against fixed core, perspective and human-annotated rubrics."], ["Verifiable + non-verifiable RL", "Rule-checked rewards where possible, the critic elsewhere, in one RL run (algorithm: OPMD)."], ["Temperature decay", "Sampling temperature decays over training: explore early, exploit late. Safety trained in the RL gym."]], "res": ["Takeaway", "RL past verifiers", "open-ended tasks rewarded by the model's own rubric critic"], "src": "arXiv 2507.20534", "tags": ["Synthetic data", "Verifiable rewards", "Judge / rubric reward", "Agentic RL envs"], "fam": 2}, {"id": "glm45", "kind": "general", "domain": "", "name": "GLM-4.5", "date": "Aug 2025", "org": "Zhipu AI", "size": "355B MoE · 32B active", "gist": "3 experts → one hybrid", "pipe": ["Expert SFT + RL ×3", "Self-distill into one", "Unified RL"], "ing": [["Three experts, then merge", "Reasoning, agent and chat experts each trained from a cold-start SFT, then self-distilled into one model with RM-based rejection sampling."], ["Reasoning RL", "GRPO without the KL term, a two-stage difficulty curriculum, and sampling temperature raised low → high to keep exploring."], ["Iterative distillation for agents", "RL on cold start → sample from the RL model → replace cold-start data → RL again on harder questions."], ["slime infra", "Synchronous colocated RL for reasoning, async disaggregated RL for agents; BF16 training, FP8 rollouts."]], "res": ["Takeaway", "More turns", "agent test-time scaling comes from interaction turns, not longer outputs"], "src": "arXiv 2508.06471", "tags": ["Teacher-distilled SFT", "Rejection sampling", "Verifiable rewards", "GRPO family", "No KL", "Hard-prompt filter", "Specialists → one", "Think / no-think", "Agentic RL envs", "Async / mismatch fix"], "fam": 5}, {"id": "kimi-dev", "kind": "domain", "domain": "Agentic code", "name": "Kimi-Dev", "date": "Sep 2025", "org": "Moonshot AI", "size": "72B (Qwen2.5 base)", "gist": "Agentless RL as agent prior", "pipe": ["Midtraining (~150B)", "Cold start (R1 traces)", "Code-edit RL", "Self-play"], "ing": [["Bug-fix midtraining", "~50B natural diff patches, ~20B PR commit packs, ~20B synthetic reasoning and agentic data."], ["Outcome-only RL", "0/1 reward from execution. Prompts with pass@16 = 0 held back, then reintroduced; replaying recent successes helped."], ["BugFixer × TestWriter self-play", "40 patches × 40 tests per issue, ranked by fail-to-pass and pass-to-pass."], ["Skills transfer to agents", "Localization, editing and self-reflection learned single-turn carry over to multi-turn agents."]], "res": ["SWE-bench Verified", "48.0 → 60.4", "with self-play; best among workflow approaches"], "src": "arXiv 2509.23045", "tags": ["Domain CPT / midtrain", "Teacher-distilled SFT", "Synthetic data", "Verifiable rewards", "Hard-prompt filter", "Agentic RL envs", "Self-play"], "fam": 7}, {"id": "redone2", "kind": "domain", "domain": "Social", "name": "RedOne 2.0", "date": "Nov 2025", "org": "Xiaohongshu", "size": "4B · 8B · 30B-A3B · 32B", "gist": "RL first, SFT patches", "pipe": ["Exploratory RL", "Targeted SFT", "Refinement RL"], "ing": [["RL first", "~750K examples over 75 social tasks + 50K general, DAPO. Rewards by task type: exact match, metric, sandbox, pattern."], ["SFT only on failures", "1.7M in-domain examples aimed at failure buckets + 100K general examples labelled with the best of 8 judged samples."], ["Refinement RL", "~400K examples weighted toward hard subsets, DAPO again."], ["Keeps general ability", "RL-first: general score 69.80 → 71.25. SFT-first drops it to 63.65."]], "res": ["4B model", "+8.74", "over its base, with < ½ the data of SFT-centric RedOne"], "src": "arXiv 2511.07070", "tags": ["Rejection sampling", "General replay", "Verifiable rewards", "GRPO family", "Clip-higher", "Hard-prompt filter", "RL first / RL-zero"], "fam": 0}, {"id": "nemotron-cascade", "kind": "general", "domain": "", "name": "Nemotron-Cascade", "date": "Dec 2025", "org": "NVIDIA", "size": "8B · 14B (Qwen3 base)", "gist": "RL one domain at a time", "pipe": ["SFT 16K → 32K", "RLHF", "IF RL", "Math RL", "Code RL", "SWE RL"], "ing": [["Two-stage SFT", "One epoch each at 16K then 32K. Teachers: DeepSeek-R1-0528 (thinking), DeepSeek-V3-0324 (non-thinking); decontaminated."], ["RLHF first", "RLHF as a pre-step for alignment also boosts the model's reasoning ability."], ["Sequential domain RL", "Each domain gets its own stage, which cuts engineering complexity: math verifiers are fast, code execution is slow."], ["Little forgetting", "Later stages rarely degrade the benchmark scores reached in earlier domains."]], "res": ["Takeaway", "Cascade RL", "domain-wise stages instead of one mixed RL run"], "src": "Nemotron-Cascade (Dec 2025)", "tags": ["Teacher-distilled SFT", "Decontamination", "Preference RM", "Verifiable rewards", "Length curriculum", "Staged domain RL", "Think / no-think", "Agentic RL envs"], "fam": 4}, {"id": "olmo3", "kind": "general", "domain": "", "name": "Olmo 3 Think", "date": "Dec 2025", "org": "Ai2", "size": "7B · 32B dense", "gist": "Delta-learning DPO", "pipe": ["Think SFT", "Delta-learning DPO", "RLVR (OlmoRL)"], "ing": [["Dolci Think SFT", "Synthetic long-thinking traces across math, code, chat and knowledge, decontaminated against the eval suite."], ["Delta-learning DPO", "Chosen from Qwen3-32B, rejected from Qwen3-0.6B. As SFT targets the chosen responses hurt; as DPO pairs they help."], ["OlmoRL defaults", "GRPO with token-level loss, no KL, clip-higher, truncated importance sampling for the rollout/training mismatch, no std normalization."], ["RL-Zero variant", "RLVR directly from the base model on decontaminated data, to study how pretraining data shapes RLVR."]], "res": ["Result", "6× fewer", "tokens than comparable open-weight thinking models"], "src": "arXiv 2512.13961", "tags": ["Teacher-distilled SFT", "Decontamination", "DPO", "Verifiable rewards", "GRPO family", "No KL", "Clip-higher", "RL first / RL-zero", "Async / mismatch fix"], "fam": 1}, {"id": "mimo-v2", "kind": "general", "domain": "", "name": "MiMo-V2-Flash", "date": "Jan 2026", "org": "Xiaomi", "size": "309B MoE · 15B active", "gist": "RL teachers → MOPD", "pipe": ["SFT", "Domain RL teachers", "MOPD"], "ing": [["SFT from in-house checkpoints", "Millions of samples (chat, reasoning, code, agent; thinking and non-thinking) generated by domain checkpoints."], ["RL-trained domain teachers", "Programmatic checks + LLM judge, rubric judges for helpfulness and safety; ~120K code-agent environments."], ["MOPD", "Student samples its own outputs; token-level reverse KL to the domain teacher plus α × outcome advantage; high-mismatch tokens dropped."], ["Infra", "SGLang rollouts, Megatron-LM training."]], "res": ["AIME 2025", "89.3 → 94.1", "before → after MOPD; best teacher 93.9"], "src": "arXiv 2601.02780", "tags": ["Teacher-distilled SFT", "Verifiable rewards", "Judge / rubric reward", "Specialists → one", "On-policy distillation", "Think / no-think", "Agentic RL envs", "Async / mismatch fix"], "fam": 5}, {"id": "redsage", "kind": "domain", "domain": "Cyber", "name": "RedSage", "date": "Jan 2026", "org": "", "size": "8B (Qwen3-8B-Base)", "gist": "Cyber CPT, stock DPO", "pipe": ["Cyber CPT", "Agentic-augmented SFT", "DPO (Tülu 3 mix)"], "ing": [["CyberFineWeb CPT", "~11.7B tokens selected by a ModernBERT classifier over FineWeb."], ["Agent-augmented SFT", "~266K multi-turn cyber conversations from a Planner/Augmenter pipeline, mixed with SmolTalk2 general data."], ["Off-the-shelf DPO", "Tülu 3 8B preference mixture with its original hyperparameters; no cyber-specific pairs."], ["CPT dips general, later stages recover", "CPT lifts cyber but lowers MMLU/ARC-C; SFT and DPO recover it and more."]], "res": ["Open LLM Leaderboard", "74.33", "8B DPO model, above Qwen3-32B (73.17)"], "src": "arXiv 2601.22159 (v2)", "tags": ["Domain CPT / midtrain", "Model-filtered data", "Synthetic data", "General replay", "DPO"], "fam": 6}, {"id": "glm5", "kind": "general", "domain": "", "name": "GLM-5", "date": "Feb 2026", "org": "Zhipu AI", "size": "744B MoE · 40B active", "gist": "Staged RL, then distill", "pipe": ["SFT", "Reasoning RL", "Agentic RL", "General RL", "Cross-stage distill"], "ing": [["Masked SFT on agent traces", "Interleaved, preserved and turn-level thinking. Erroneous segments stay in trajectories but are masked out of the loss."], ["Reasoning RL", "GRPO-based, fully on-policy; KL term removed to speed up RL improvement."], ["Async agentic RL", "Asynchronous RL on slime for agentic-engineering tasks."], ["Distill to repair forgetting", "Final on-policy distillation from earlier-stage teachers undoes regressions the sequential stages cause."]], "res": ["SWE-bench Verified", "77.8", "per the GLM-5 model card"], "src": "arXiv 2602.15763", "tags": ["Verifiable rewards", "GRPO family", "No KL", "Strict on-policy", "Staged domain RL", "Specialists → one", "On-policy distillation", "Think / no-think", "Agentic RL envs", "Async / mismatch fix"], "fam": 4}, {"id": "qwen3-coder-next", "kind": "domain", "domain": "Agentic code", "name": "Qwen3-Coder-Next", "date": "Feb 2026", "org": "Alibaba Qwen", "size": "80B MoE · 3B active", "gist": "Agentic midtrain, expert RL", "pipe": ["Agentic midtraining", "SFT", "Expert RL", "Distill experts into one"], "ing": [["~800K verifiable SWE environments", "PR-based instances from 52,960 repos plus ~852K synthesized bugs, all stored as reusable Docker images."], ["Agentic midtraining", "Trillions of tokens incl. ~600B repo-level code and SWE-agent trajectories, balanced with natural data."], ["Executed, judged SFT", "A Mini-SWE-agent simulator drops non-working outputs; pairwise checklist judging ranks candidates."], ["Expert RL vs reward hacking", "Web-dev, tool-format, unit-test and SWE experts. RL found ways to fetch upstream fixes; tool calls mixing repo links and network keywords were blocked."]], "res": ["SWE-bench Verified", "70.6–71.3", "with 3B active parameters"], "src": "arXiv 2603.00729", "tags": ["Domain CPT / midtrain", "Rejection sampling", "Model-filtered data", "Synthetic data", "Verifiable rewards", "Judge / rubric reward", "Specialists → one", "Agentic RL envs", "Anti reward hacking"], "fam": 7}, {"id": "nemotron-cascade-2", "kind": "general", "domain": "", "name": "Nemotron-Cascade 2", "date": "Mar 2026", "org": "NVIDIA", "size": "30B MoE · 3B active", "gist": "Cascade RL + MOPD repair", "pipe": ["SFT", "IF RL", "Multi-domain RL", "MOPD", "RLHF", "Long-ctx RL", "Code RL", "SWE RL"], "ing": [["One large multi-teacher SFT", "Teachers include GPT-OSS-120B, DeepSeek-V3.2, Qwen3-235B. Math alone: ~1.8M tool + 2.6M non-tool + 816K proof samples."], ["Strict on-policy GRPO, no KL", "Same optimizer settings across all RL stages."], ["A reward per stage", "Rules (IF, math, code); pairwise generative RM (RLHF); LLM judge (long context); RM or test execution (SWE)."], ["MOPD mid-cascade", "On-policy distillation from the strongest intermediate teachers to recover benchmark regressions."]], "res": ["Takeaway", "Repair in-line", "distillation inserted inside the cascade, not only at the end"], "src": "arXiv 2603.19220", "tags": ["Teacher-distilled SFT", "Preference RM", "Verifiable rewards", "Judge / rubric reward", "GRPO family", "No KL", "Strict on-policy", "Length curriculum", "Staged domain RL", "Specialists → one", "On-policy distillation", "Agentic RL envs"], "fam": 4}, {"id": "rufus-air", "kind": "general", "domain": "", "name": "Rufus-Air", "date": "Sep 2026", "org": "", "size": "106B MoE · 12B active (GLM-4.5-Air base)", "gist": "8 serial stages, public data", "pipe": ["SFT", "Reasoning RL", "Code RL", "IF RL", "3 agent stages", "RLHF"], "ing": [["Public-data SFT", "9.01M samples from 17 public datasets (44.5B tokens), 3 epochs packed to 128K, 4,187 contaminated items removed."], ["Reasoning and code RL", "GSPO for reasoning; binary execution reward with up to 50 tests per coding problem."], ["Strict IF RL", "14K prompts with 2–6 Python-checkable constraints + 13K adversarial multi-turn chats; reward only if every rubric passes."], ["Agents, then RLHF last", "Synthetic MCP tasks, ~4K terminal/SWE, ~2.2K search with LLM judge; RLHF on HH-RLHF prompts with Skywork-Reward-V2."]], "res": ["Ordering rule", "Strict → soft", "start with verifiable rewards, move to judge-based signals"], "src": "arXiv 2609.29421", "tags": ["Synthetic data", "Decontamination", "Preference RM", "Verifiable rewards", "Judge / rubric reward", "GRPO family", "Staged domain RL", "Agentic RL envs"], "fam": 4}];const GROUPS=[["Data", ["Teacher-distilled SFT", "Rejection sampling", "Model-filtered data", "Synthetic data", "Decontamination", "Domain CPT / midtrain", "General replay"]], ["Rewards", ["Verifiable rewards", "Judge / rubric reward", "Preference RM", "DPO"]], ["RL", ["GRPO family", "No KL", "Strict on-policy", "Clip-higher", "Hard-prompt filter", "Length curriculum", "Staged domain RL", "RL first / RL-zero"]], ["Scale", ["Specialists → one", "On-policy distillation", "Distill to small", "Model merging"]], ["Agents & modes", ["Agentic RL envs", "Async / mismatch fix", "Think / no-think", "Self-play", "Anti reward hacking"]]];const COUNTS={"Domain CPT / midtrain": 8, "Teacher-distilled SFT": 13, "Rejection sampling": 10, "Model-filtered data": 8, "Synthetic data": 8, "Decontamination": 6, "General replay": 4, "Model merging": 2, "DPO": 5, "Preference RM": 7, "Verifiable rewards": 19, "Judge / rubric reward": 8, "GRPO family": 14, "No KL": 6, "Strict on-policy": 3, "Clip-higher": 3, "Hard-prompt filter": 6, "Length curriculum": 3, "Staged domain RL": 7, "RL first / RL-zero": 3, "Specialists → one": 5, "On-policy distillation": 4, "Distill to small": 2, "Think / no-think": 6, "Agentic RL envs": 9, "Async / mismatch fix": 4, "Self-play": 1, "Anti reward hacking": 1};
+const START=["deepseek-r1","tulu3","qwen3"];
+const state={kind:'all',q:'',tags:new Set(),fam:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderTags(){
+  $('#tags').innerHTML=GROUPS.map(([g,ts])=>`<div class="tg"><b>${esc(g)}</b>${ts.map(t=>`<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="${state.tags.has(t)}">${esc(t)}</button>`).join('')}</div>`).join('');
+}
+const rl=s=>esc(s).replace('RLHF','<span class="rl">RLHF</span>');
+function renderStrip(){if(!$('#strip'))return;
+  $('#strip').innerHTML=FAMILIES.map(f=>`<button type="button" class="ft${f.n?'':' out'}" data-fam="${f.n}" aria-pressed="${state.fam===f.n}"><span class="fn"><b>${f.n?f.n:'—'}</b>${esc(f.name)}</span><span class="tp">${rl(f.tpl)}</span><span class="ct">${f.ids.length} recipe${f.ids.length>1?'s':''}</span></button>`).join('');
+}
+function matches(r){
+  if(state.fam!==null&&r.fam!==state.fam)return false;
+  if(state.kind!=='all'&&r.kind!==state.kind)return false;
+  for(const t of state.tags) if(!r.tags.includes(t)) return false;
+  if(state.q){
+    const hay=[r.name,r.org,r.domain,r.size,r.gist,r.pipe.join(' '),r.tags.join(' '),r.ing.map(x=>x.join(' ')).join(' ')].join(' ').toLowerCase();
+    if(!state.q.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false;
+  }
+  return true;
+}
+const short=s=>s.replace(/\s*\([^)]*\)/g,'').trim();
+function card(r){
+  const kind=r.kind==='general'?'General':r.domain;
+  const hits=[...state.tags].filter(t=>r.tags.includes(t));
+  return `<button type="button" class="card ${r.kind}" data-id="${r.id}" aria-label="${esc(r.name)}: open details">
+    <div class="meta"><span class="k">${esc(kind)}</span><span>${esc(r.date)}</span></div>
+    <div class="name">${esc(r.name)}</div>
+    <div class="org">${esc(r.org||'')}</div>
+    <div class="pipe">${r.pipe.map(s=>`<span>${esc(short(s))}</span>`).join('<i>→</i>')}</div>
+    ${hits.length?`<div class="hit">${hits.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+    <div class="sig">${esc(r.gist)}</div>
+  </button>`;
+}
+function render(){
+  const shown=RECIPES.filter(matches);
+  const filtered=state.kind!=='all'||state.q||state.tags.size||state.fam!==null;
+  $('#clear').hidden=!filtered;
+  $('#status').textContent=`${shown.length} of ${RECIPES.length} recipes`;
+  const blocks=FAMILIES.map(f=>{const list=shown.filter(r=>r.fam===f.n);if(!list.length)return '';
+    return `<section class="fh"><div class="t"><h2><b>${f.n?'FAMILY '+f.n:'OUTLIER'}</b>${esc(f.name)}</h2><span class="tpl">${rl(f.tpl)}</span></div></section><div class="grid">${list.map(card).join('')}</div>`}).join('');
+  const start=filtered?'':`<section class="fh start"><div class="t"><h2><b>START HERE</b>Three recipes that shaped the rest</h2></div></section><div class="grid">${START.map(id=>card(RECIPES.find(r=>r.id===id))).join('')}</div>`;
+  $('#main').innerHTML=shown.length?start+blocks:'<p class="empty">No recipe matches these filters. Remove one to widen the set.</p>';
+}
+function openRecipe(id){
+  const r=RECIPES.find(x=>x.id===id); if(!r)return;
+  const [lab,big,cap]=r.res;
+  const dlg=$('#dlg');
+  dlg.innerHTML=`<div class="dl ${r.kind}" style="position:relative">
+    <button type="button" class="x" aria-label="Close">×</button>
+    <div class="meta"><span class="k">${esc(r.kind==='general'?'General':r.domain)} · ${esc(r.date)}</span><span>${(f=>f.n?'Family '+f.n+': '+esc(f.name):esc(f.name))(FAMILIES.find(f=>f.n===r.fam))}</span></div>
+    <h3 id="dlg-title">${esc(r.name)}</h3>
+    <div class="size">${esc(r.size)}${r.org?' · '+esc(r.org):''}</div>
+    <div class="pipe">${r.pipe.map((s,i)=>`<span>${i+1}. ${esc(s)}</span>`).join('<i>→</i>')}</div>
+    <ul class="keys">${r.ing.slice(0,3).map(([t,x])=>`<li><b>${esc(t)}</b> — ${esc(x.split(/(?<=[.!?])\s+/)[0])}</li>`).join('')}</ul>
+    <div class="res"><em>${esc(lab)}</em><strong>${esc(big)}</strong><span>${esc(cap)}</span></div>
+    <div class="hit">${r.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+    <div class="src">Source: ${esc(r.src).replace(/arXiv (\d{4}\.\d{4,5})/,(m,id)=>`<a href="https://arxiv.org/abs/${id}" target="_blank" rel="noopener">arXiv ${id}</a>`)}</div>
+  </div>`;
+  dlg.querySelector('.x').onclick=()=>dlg.close();
+  if(!dlg.open)dlg.showModal();
+  if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}}
+}
+$('#dlg').addEventListener('close',()=>{if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()});
+document.addEventListener('click',e=>{
+  const fb=e.target.closest('.ft'); if(fb){const n=+fb.dataset.fam;state.fam=state.fam===n?null:n;renderStrip();render();return}
+  const c=e.target.closest('.card'); if(c){openRecipe(c.dataset.id);return}
+  const t=e.target.closest('.chip'); if(t){const v=t.dataset.tag;state.tags.has(v)?state.tags.delete(v):state.tags.add(v);renderTags();render();return}
+  const k=e.target.closest('[data-kind]'); if(k){state.kind=k.dataset.kind;document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b===k));render();}
+});
+$('#q').addEventListener('input',e=>{state.q=e.target.value.trim();render()});
+$('#clear').addEventListener('click',()=>{state.kind='all';state.q='';state.tags.clear();state.fam=null;renderStrip();$('#q').value='';document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind==='all'));renderTags();render()});
+function fromHash(){const h=location.hash.slice(1);if(h&&RECIPES.some(r=>r.id===h))openRecipe(h)}
+window.addEventListener('hashchange',fromHash);
+renderStrip();renderTags();render();fromHash();
+</script>
+</body>
+</html>

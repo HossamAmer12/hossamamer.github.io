@@ -1,0 +1,62 @@
+<div class="publication-catalog">
+  <details class="publication-dropdown" open>
+    <summary>Post-training</summary>
+    <div class="publication-dropdown-body">
+      {% for entry in site.data.publications %}
+        {% if entry.topic == "Post-training" %}
+          <article class="publication-entry">
+            <div class="publication-meta"><time>{{ entry.year }}</time><span>{% if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif %}</span></div>
+            <h3>{% if entry.arxiv %}<a href="{{ entry.arxiv }}">{{ entry.title }}</a>{% elsif entry.doi %}<a href="{{ entry.doi }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+            <p class="publication-authors">{{ entry.authors | replace: 'Hossam Amer', '<span class="author-self">Hossam Amer</span>' }}</p>
+            <p class="publication-venue">{{ entry.venue }}{% if entry.award %} · <strong>{{ entry.award }}</strong>{% endif %}</p>
+            {% if entry.abstract %}<p class="publication-abstract">{{ entry.abstract }}</p>{% endif %}
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </details>
+
+  <details class="publication-dropdown" open>
+    <summary>Federated learning</summary>
+    <div class="publication-dropdown-body">
+      {% for entry in site.data.publications %}
+        {% if entry.topic == "Federated learning" %}
+          <article class="publication-entry">
+            <div class="publication-meta"><time>{{ entry.year }}</time><span>{% if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif %}</span></div>
+            <h3>{% if entry.arxiv %}<a href="{{ entry.arxiv }}">{{ entry.title }}</a>{% elsif entry.doi %}<a href="{{ entry.doi }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+            <p class="publication-authors">{{ entry.authors | replace: 'Hossam Amer', '<span class="author-self">Hossam Amer</span>' }}</p>
+            <p class="publication-venue">{{ entry.venue }}{% if entry.award %} · <strong>{{ entry.award }}</strong>{% endif %}</p>
+            {% if entry.abstract %}<p class="publication-abstract">{{ entry.abstract }}</p>{% endif %}
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </details>
+
+  <details class="publication-dropdown" open>
+    <summary>Foundations for Multimodal AI</summary>
+    <div class="publication-dropdown-body">
+      {% assign multimodal_entries = site.data.publications | where: "topic", "Video coding" | sort: "year" | reverse %}
+      {% for entry in multimodal_entries %}
+        <article class="publication-entry">
+          <div class="publication-meta"><time>{{ entry.year }}</time><span>{% if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif %}</span></div>
+          <h3>{% if entry.arxiv %}<a href="{{ entry.arxiv }}">{{ entry.title }}</a>{% elsif entry.doi %}<a href="{{ entry.doi }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+          <p class="publication-authors">{{ entry.authors | replace: 'Hossam Amer', '<span class="author-self">Hossam Amer</span>' }}</p>
+          <p class="publication-venue">{{ entry.venue }}{% if entry.award %} · <strong>{{ entry.award }}</strong>{% endif %}</p>
+          {% if entry.abstract %}<p class="publication-abstract">{{ entry.abstract }}</p>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </details>
+
+  <details class="publication-dropdown" open>
+    <summary>Patents</summary>
+    <div class="publication-dropdown-body">
+      <article class="publication-entry">
+        <div class="publication-meta"><time>August 2025</time><span>Patent</span></div>
+        <h3>FLOP-Efficient Training: Early Stopping Based on Test-Time Compute Awareness</h3>
+        <p class="publication-authors"><span class="author-self">Hossam Amer</span>, Maryam Dialameh, Walid Ahmed, Weiwei Zhang, and Yang Liu</p>
+      </article>
+    </div>
+  </details>
+</div>

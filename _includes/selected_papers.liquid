@@ -1,0 +1,20 @@
+{% comment %}
+  Up to 5 papers from top venues: ACL, NeurIPS, and TMLR.
+{% endcomment %}
+{% assign sorted = site.data.publications | sort: 'year' | reverse %}
+{% assign shown = 0 %}
+<div class="selected-publications publication-catalog">
+  {% for entry in sorted %}
+    {% if shown >= 5 %}{% break %}{% endif %}
+    {% if entry.venue contains 'ACL' or entry.venue contains 'NeurIPS' or entry.venue contains 'Transactions on Machine Learning Research' %}
+      {% assign shown = shown | plus: 1 %}
+      <article class="publication-entry">
+        <div class="publication-meta"><time>{{ entry.year }}</time><span>{% if entry.venue_short %}{{ entry.venue_short }}{% else %}{{ entry.type | capitalize }}{% endif %}</span></div>
+        <h3>{% if entry.arxiv %}<a href="{{ entry.arxiv }}">{{ entry.title }}</a>{% elsif entry.doi %}<a href="{{ entry.doi }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+        <p class="publication-authors">{{ entry.authors | replace: 'Hossam Amer', '<span class="author-self">Hossam Amer</span>' }}</p>
+        <p class="publication-venue">{{ entry.venue }}{% if entry.award %} · <strong>{{ entry.award }}</strong>{% endif %}</p>
+      </article>
+    {% endif %}
+  {% endfor %}
+  <p class="selected-publications-more"><a href="{{ '/publications/' | relative_url }}">See all publications →</a></p>
+</div>

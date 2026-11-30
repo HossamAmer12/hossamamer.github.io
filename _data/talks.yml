@@ -1,0 +1,99 @@
+# Talks shown on the Talks and Events page, grouped by type.
+# image: picture for the card (in assets/img/); otherwise logo (in assets/img/logos/) or badge (short text).
+# position: optional focus point for the picture crop, e.g. "center 30%".
+# images: a list of {src, position} instead of image, shown as a slow cross-fade.
+# action: button label shown when there is a url.
+# links: instead of url, a list of {label, url, video} to show several buttons on one card.
+
+- group: "Guest lectures"
+  items:
+    - title: "Multilingual Machine Translation"
+      where: "University of Waterloo"
+      date: "Jul 2022"
+      logo: uwaterloo.png
+      summary: "Invited lecture on multilingual machine translation and methods to speed up translation models."
+    - title: "Microsoft – GUC Collaboration Lecture"
+      where: "German University in Cairo"
+      date: "Jan 2022"
+      logo: guc.png
+      summary: "Guest lecture at the GUC while at Microsoft, as part of the Microsoft – GUC collaboration."
+    - title: "Compression and Deep Learning"
+      where: "Simon Fraser University"
+      date: "Nov 2020"
+      logo: sfu.png
+      summary: "Invited lecture on the interaction between compression and deep learning."
+
+- group: "Talks & tutorials"
+  items:
+    - title: "Deep Learning and Comparisons between Large Language Models"
+      where: "ODSC Europe"
+      date: "2023"
+      image: talks/odsc-europe-2023.jpg
+      url: "https://app.aiplus.training/courses/odsc-europe-2023-free-courses"
+      action: "View course"
+      summary: "Talk at the Open Data Science Conference (ODSC) Europe 2023, available on Ai+ Training."
+    - title: "Community Deep Learning & NLP Tutorial Series"
+      where: "Microsoft"
+      date: "Sep 2021"
+      image: talks/microsoft-dl-series.jpg
+      url: "https://app.aiplus.training/courses/microsoft-community-deep-learning-and-nlp-tutorial-series"
+      action: "View course"
+      summary: "Organized a community-wide deep learning tutorial series, adopted across multiple organizations."
+    - title: "Three Minute Thesis (3MT): People's Choice Award"
+      where: "University of Waterloo"
+      date: "Dec 2016"
+      image: talks/3mt.jpg
+      video: true
+      url: "https://www.youtube.com/watch?v=3kxEFsd0i-o"
+      action: "Watch talk"
+      summary: "Presented my PhD research in three minutes to a non-specialist audience; won the department's People's Choice Award and advanced to the university-wide finals."
+
+- group: "Outreach & career sessions"
+  items:
+    - title: "Trends in the Computer Science Market: Challenges and Opportunities"
+      where: "European Universities in Egypt"
+      date: "Nov 2023"
+      image: talks/eue-guest-speaker-2023.jpg
+      url: "https://www.instagram.com/euegypt/p/C0Jp8mtoHs8/"
+      action: "View post"
+      summary: "Guest speaker representing Microsoft: advised students on choosing their majors and on current market needs, and how they relate to Microsoft."
+    - title: "Career Talk: Life at Google"
+      where: "German University in Cairo"
+      date: "Sep 2017"
+      image: talks/guc-career-talk-2017.jpg
+      summary: "Career session for GUC students on internships, life at Google, and preparing for an industry career."
+    - title: "Career Advice Session"
+      where: "German University in Cairo"
+      date: "Jan 2017"
+      image: talks/guc-career-session-2017-01.jpg
+      position: "center 55%"
+      url: "https://www.facebook.com/GUC.Career.Office/posts/1643252725971418"
+      action: "View post"
+      summary: "Shared tips on building a successful career in academia and industry."
+
+- group: "Events as ECE Graduate Student Association Chair, University of Waterloo"
+  items:
+    - title: "Panel: Preparing for an Academic Career"
+      where: "University of Waterloo"
+      date: "Nov 2018"
+      images:
+        - src: talks/panel-slide.jpg
+          position: "center 40%"
+        - src: talks/panel-stage.jpg
+          position: "center 60%"
+        - src: talks/panel-group.jpg
+          position: "center 60%"
+      summary: "Organized and moderated a panel for ECE graduate students on preparing for an academic career."
+    - title: "Lightning Talks with Google"
+      where: "University of Waterloo"
+      date: "Sep 2018"
+      images:
+        - src: talks/google-lightning-talks.jpg
+        - src: talks/google-on-campus-blog.jpg
+      links:
+        - label: "Watch video"
+          url: "https://drive.google.com/file/d/1uybJ0nBUhQIsYlAt5zRvxcKooXTbJBl9/view?usp=sharing"
+          video: true
+        - label: "View post"
+          url: "https://www.instagram.com/p/Bs4NTCVBHis/"
+      summary: "Brought Google to campus twice for ECE-specific graduate technical talks and networking, featured in the University of Waterloo GRADventure blog (\"Bringing Google to campus (twice!)\", 2020)."

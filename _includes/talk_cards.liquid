@@ -1,0 +1,47 @@
+{% for g in site.data.talks %}
+  <h3 class="talk-group">{{ g.group }}</h3>
+  <div class="talk-grid">
+    {% for t in g.items %}
+      {% if t.url %}<a class="talk-card" href="{{ t.url }}" target="_blank" rel="noopener">{% else %}<div class="talk-card">{% endif %}
+        <div class="talk-visual{% if t.image or t.images %} talk-visual--image{% endif %}{% if t.video %} talk-visual--video{% endif %}{% if t.images %} talk-visual--fade{% endif %}"{% if t.images %} style="--n: {{ t.images | size }}"{% endif %}>
+          {% if t.images %}
+            {% for im in t.images %}
+              <img class="talk-thumb" src="{{ im.src | prepend: 'assets/img/' | relative_url }}" alt="" loading="lazy" style="{% if im.position %}object-position: {{ im.position }};{% endif %} --i: {{ forloop.index0 }}">
+            {% endfor %}
+          {% elsif t.image %}
+            <img class="talk-thumb" src="{{ t.image | prepend: 'assets/img/' | relative_url }}" alt="" loading="lazy"{% if t.position %} style="object-position: {{ t.position }}"{% endif %}>
+            {% if t.video %}<span class="talk-play" aria-hidden="true">▶</span>{% endif %}
+          {% elsif t.logo %}
+            <span class="talk-logo"><img src="{{ t.logo | prepend: 'assets/img/logos/' | relative_url }}" alt=""></span>
+          {% else %}
+            <span class="talk-logo talk-logo--text">{{ t.badge }}</span>
+          {% endif %}
+          {% if t.image == nil and t.images == nil or t.video %}<span class="talk-where">{{ t.where }}</span>{% endif %}
+        </div>
+        <div class="talk-body">
+          <time>{{ t.date }}</time>
+          <h4>{{ t.title }}</h4>
+          <p>{{ t.summary }}</p>
+          {% if t.people %}
+            <ul class="talk-people">
+              {% for person in t.people %}
+                <li>
+                  {% if person.url and t.url == nil %}<a href="{{ person.url }}" target="_blank" rel="noopener">{{ person.name }}</a>{% else %}<b>{{ person.name }}</b>{% endif %}
+                  <span>{{ person.role }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if t.url %}<span class="talk-btn">{{ t.action | default: 'Open' }} {% if t.video %}▶{% else %}↗{% endif %}</span>{% endif %}
+          {% if t.links %}
+            <div class="talk-btns">
+              {% for l in t.links %}
+                <a class="talk-btn" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }} {% if l.video %}▶{% else %}↗{% endif %}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% if t.url %}</a>{% else %}</div>{% endif %}
+    {% endfor %}
+  </div>
+{% endfor %}
